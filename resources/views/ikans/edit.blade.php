@@ -25,7 +25,15 @@
                            name="nama_ikan"
                            value="{{ old('nama_ikan', $ikan->nama_ikan) }}"
                            required
-                           class="input-field">
+                           class="input-field @error('nama_ikan') border-rose-500 focus:border-rose-500 focus:ring-rose-500/20 @enderror">
+                    @error('nama_ikan')
+                        <p class="mt-1.5 text-xs text-rose-600 font-medium flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </p>
+                    @enderror
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

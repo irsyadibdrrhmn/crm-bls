@@ -7,6 +7,7 @@ use App\Models\Stok;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class IkanController extends Controller
 {
@@ -43,11 +44,13 @@ class IkanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama_ikan' => 'required|string|max:255',
+            'nama_ikan' => 'required|string|max:255|unique:ikans,nama_ikan',
             'jenis_ikan' => 'required|string|max:100',
             'satuan' => 'required|string|max:50',
             'harga_jual' => 'required|numeric|min:0',
             'initial_stok' => 'nullable|numeric|min:0',
+        ], [
+            'nama_ikan.unique' => 'Komoditas ikan ":input" sudah terdaftar di master data. Untuk menambah pasokan stok, silakan gunakan fitur "Audit / Restock" di menu Stok Cold Storage.',
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -77,10 +80,17 @@ class IkanController extends Controller
     public function update(Request $request, Ikan $ikan)
     {
         $validated = $request->validate([
-            'nama_ikan' => 'required|string|max:255',
+            'nama_ikan' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('ikans', 'nama_ikan')->ignore($ikan->id_ikan, 'id_ikan'),
+            ],
             'jenis_ikan' => 'required|string|max:100',
             'satuan' => 'required|string|max:50',
             'harga_jual' => 'required|numeric|min:0',
+        ], [
+            'nama_ikan.unique' => 'Nama komoditas ikan ":input" sudah digunakan oleh data komoditas lain.',
         ]);
 
         $ikan->update($validated);

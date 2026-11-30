@@ -12,6 +12,15 @@
         </div>
 
         <div class="card p-6 sm:p-7">
+            <div class="mb-5 p-3 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-sky-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div>
+                    <span class="font-semibold">Catatan Master Data:</span> Form ini khusus untuk mendaftarkan varian komoditas ikan baru. Jika ikan sudah terdaftar dan Anda ingin menambah pasokan fisik, silakan gunakan fitur <a href="{{ route('stoks.index') }}" class="underline font-semibold hover:text-sky-950">Audit / Restock di menu Stok Cold Storage</a>.
+                </div>
+            </div>
+
             <form method="POST" action="{{ route('ikans.store') }}" class="space-y-5">
                 @csrf
 
@@ -25,7 +34,15 @@
                            value="{{ old('nama_ikan') }}"
                            placeholder="contoh: Ikan Tuna Yellowfin Grade A"
                            required
-                           class="input-field">
+                           class="input-field @error('nama_ikan') border-rose-500 focus:border-rose-500 focus:ring-rose-500/20 @enderror">
+                    @error('nama_ikan')
+                        <p class="mt-1.5 text-xs text-rose-600 font-medium flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>{{ $message }}</span>
+                        </p>
+                    @enderror
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -98,6 +98,65 @@ class B2BFishDistributionTest extends TestCase
         ]);
     }
 
+    public function test_admin_cannot_create_duplicate_fish_commodity_name(): void
+    {
+        Ikan::create([
+            'nama_ikan' => 'Bawal Hitam',
+            'jenis_ikan' => 'Pelagis',
+            'satuan' => 'Kg',
+            'harga_jual' => 65000,
+        ]);
+
+        $response = $this->actingAs($this->admin)->post('/ikans', [
+            'nama_ikan' => 'Bawal Hitam',
+            'jenis_ikan' => 'Demersal',
+            'satuan' => 'Kg',
+            'harga_jual' => 65000,
+            'initial_stok' => 10,
+        ]);
+
+        $response->assertSessionHasErrors(['nama_ikan']);
+        $this->assertEquals(1, Ikan::where('nama_ikan', 'Bawal Hitam')->count());
+    }
+
+    public function test_admin_cannot_update_fish_commodity_to_duplicate_name(): void
+    {
+        $ikan1 = Ikan::create([
+            'nama_ikan' => 'Bawal Hitam',
+            'jenis_ikan' => 'Pelagis',
+            'satuan' => 'Kg',
+            'harga_jual' => 65000,
+        ]);
+
+        $ikan2 = Ikan::create([
+            'nama_ikan' => 'Bawal Putih',
+            'jenis_ikan' => 'Demersal',
+            'satuan' => 'Kg',
+            'harga_jual' => 75000,
+        ]);
+
+        // Attempting to rename $ikan2 to "Bawal Hitam" must fail
+        $response = $this->actingAs($this->admin)->put("/ikans/{$ikan2->id_ikan}", [
+            'nama_ikan' => 'Bawal Hitam',
+            'jenis_ikan' => 'Demersal',
+            'satuan' => 'Kg',
+            'harga_jual' => 75000,
+        ]);
+
+        $response->assertSessionHasErrors(['nama_ikan']);
+
+        // Updating $ikan2 while keeping its own name or changing to an unused name must succeed
+        $responseSuccess = $this->actingAs($this->admin)->put("/ikans/{$ikan2->id_ikan}", [
+            'nama_ikan' => 'Bawal Putih',
+            'jenis_ikan' => 'Demersal',
+            'satuan' => 'Kg',
+            'harga_jual' => 80000,
+        ]);
+
+        $responseSuccess->assertRedirect('/ikans');
+        $this->assertEquals(80000, $ikan2->fresh()->harga_jual);
+    }
+
     public function test_admin_can_adjust_cold_storage_stock(): void
     {
         $ikan = Ikan::create([
